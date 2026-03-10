@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { gsap } from "gsap";
 import { projects } from "../data/projects";
+import DepthVideoCanvas from "../components/webgl/DepthVideoCanvas";
 import "./ProjectDetail.css";
 
 export default function ProjectDetail() {
@@ -30,18 +31,14 @@ export default function ProjectDetail() {
 
   return (
     <div className="project-detail">
-      {/* Hero video */}
+      {/* Hero video — depth parallax full-screen */}
       <div ref={heroRef} className="detail-hero">
-        <video
-          className="detail-video"
-          autoPlay
-          muted
-          loop
-          playsInline
-          poster={project.poster}
-        >
-          <source src={project.videoSrc} type="video/mp4" />
-        </video>
+        <DepthVideoCanvas
+          src={project.videoSrc}
+          active={true}
+          strength={0.065}
+          style={{ position: "absolute", inset: 0 }}
+        />
         <div className="detail-hero-overlay" />
       </div>
 
@@ -74,16 +71,14 @@ export default function ProjectDetail() {
         </div>
 
         <div className="content-block media-block">
-          <video
-            className="content-video"
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster={project.poster}
-          >
-            <source src={project.videoSrc} type="video/mp4" />
-          </video>
+          <div className="content-video-wrap">
+            <DepthVideoCanvas
+              src={project.videoSrc}
+              active={true}
+              strength={0.05}
+              style={{ position: "absolute", inset: 0 }}
+            />
+          </div>
         </div>
 
         <div className="content-block text-block">
