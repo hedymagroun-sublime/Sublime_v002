@@ -12,33 +12,33 @@ const browser = await puppeteer.launch({
   defaultViewport: { width: 1440, height: 900 }
 });
 
-async function shot(name, url, waitMs = 3000) {
-  const page = await browser.newPage();
-  await page.goto(url, { waitUntil: 'networkidle0', timeout: 20000 });
-  await new Promise(r => setTimeout(r, waitMs));
-  await page.screenshot({ path: path.join(OUT, `${name}.png`) });
-  console.log('✓', name);
-  await page.close();
-}
+// 1 — Intro gate (no interaction)
+const p1 = await browser.newPage();
+await p1.goto(BASE + '/', { waitUntil: 'networkidle0', timeout: 20000 });
+await new Promise(r => setTimeout(r, 3000));
+await p1.screenshot({ path: path.join(OUT, 'intro-gate.png') });
+console.log('✓ intro-gate');
+await p1.close();
 
-// Home — normal
-await shot('home-idle', BASE + '/', 3500);
+// 2 — After clicking "Entrer"
+const p2 = await browser.newPage();
+await p2.goto(BASE + '/', { waitUntil: 'networkidle0', timeout: 20000 });
+await new Promise(r => setTimeout(r, 3000));
+await p2.click('.intro-enter');
+await new Promise(r => setTimeout(r, 1200));
+await p2.screenshot({ path: path.join(OUT, 'experience-active.png') });
+console.log('✓ experience-active');
+await p2.close();
 
-// Home — menu open
-const pageMenu = await browser.newPage();
-await pageMenu.goto(BASE + '/', { waitUntil: 'networkidle0', timeout: 20000 });
+// 3 — Menu open
+const p3 = await browser.newPage();
+await p3.goto(BASE + '/', { waitUntil: 'networkidle0', timeout: 20000 });
 await new Promise(r => setTimeout(r, 2000));
-await pageMenu.click('.burger');
+await p3.click('.burger');
 await new Promise(r => setTimeout(r, 700));
-await pageMenu.screenshot({ path: path.join(OUT, 'home-menu.png') });
-console.log('✓ home-menu');
-await pageMenu.close();
-
-// Projects page
-await shot('projects', BASE + '/projects', 2000);
-
-// Detail
-await shot('detail', BASE + '/projects/sublime-identity', 2500);
+await p3.screenshot({ path: path.join(OUT, 'menu-open.png') });
+console.log('✓ menu-open');
+await p3.close();
 
 await browser.close();
 console.log('done');

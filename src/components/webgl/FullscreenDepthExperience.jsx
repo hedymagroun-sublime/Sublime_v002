@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import "./FullscreenDepthExperience.css";
 
 // ─── Config ────────────────────────────────────────────────────────────────
-const HOLD_DURATION   = 1600;   // ms to fill hold → trigger transition
-const TRANSITION_MS   = 1100;   // ms for depth-wipe crossfade
-const WHEEL_SCALE     = 0.0014; // wheel delta → hold progress rate
-const BASE_STRENGTH   = 0.042;
+const HOLD_DURATION  = 1000;   // 1 s to reach transition threshold
+const TRANSITION_MS  = 1100;   // crossfade duration
+const WHEEL_SCALE    = 0.0016;
+const BASE_STRENGTH  = 0.042;
+const DRAIN_SPEED    = 0.022;  // hold drain per frame when released
 
 // ─── Shaders ───────────────────────────────────────────────────────────────
 const VERT = /* glsl */`
@@ -28,38 +29,34 @@ const FRAG = /* glsl */`
   varying vec2      vUv;
 
   vec4 sampleVid(sampler2D tex, vec2 uv, vec2 mouse, float hold) {
-    // Depth from bottom half of the split video
     float depth = texture2D(tex, vec2(uv.x, uv.y * 0.5)).r;
 
-    // Idle breathing (near objects sway gently)
+    // Idle breathing — near objects only
     vec2 idle = vec2(
       sin(uTime * 0.35) * 0.0018,
       cos(uTime * 0.28) * 0.0013
     ) * depth;
 
-    // Parallax: near objects (bright depth) shift more
-    float amp = uStrength * (1.0 + hold * 5.0);
-    vec2 offset = mouse * depth * amp + idle;
+    // Parallax: amplified by hold
+    float amp    = uStrength * (1.0 + hold * 5.0);
+    vec2  offset = mouse * depth * amp + idle;
 
-    // Barrel / fisheye distortion, grows with hold
+    // Barrel distortion grows with hold
     vec2  c    = uv - 0.5;
     float k    = hold * 1.15;
     vec2  dist = 0.5 + c * (1.0 + k * dot(c, c));
 
-    // Color UV is the top half of the video
     vec2 colorUv = vec2(dist.x + offset.x, dist.y * 0.5 + 0.5 + offset.y);
 
-    // Radial chromatic aberration, scales with hold
-    float chroma   = depth * hold * 0.032;
+    // Radial chromatic aberration
+    float chroma    = depth * hold * 0.032;
     vec2  chromaDir = (uv - 0.5) * chroma;
 
     vec2 rUv = clamp(colorUv + chromaDir,      vec2(0.0, 0.5), vec2(1.0, 1.0));
     vec2 gUv = clamp(colorUv,                  vec2(0.0, 0.5), vec2(1.0, 1.0));
     vec2 bUv = clamp(colorUv - chromaDir,      vec2(0.0, 0.5), vec2(1.0, 1.0));
 
-    // Depth-based micro-darkening of far plane
     float fog = mix(0.80, 1.0, depth);
-
     return vec4(
       texture2D(tex, rUv).r * fog,
       texture2D(tex, gUv).g * fog,
@@ -71,22 +68,22 @@ const FRAG = /* glsl */`
   void main() {
     vec4 colA = sampleVid(uVideoA, vUv, uMouse, uHold);
 
-    // Depth-wipe transition: near objects cross first
-    float depthA  = texture2D(uVideoA, vec2(vUv.x, vUv.y * 0.5)).r;
-    float wipe    = mix(-0.65, 1.65, uTransition);
-    float t       = smoothstep(wipe - 0.38, wipe + 0.38, depthA);
+    // Depth-wipe: near objects cross first
+    float depthA = texture2D(uVideoA, vec2(vUv.x, vUv.y * 0.5)).r;
+    float wipe   = mix(-0.65, 1.65, uTransition);
+    float t      = smoothstep(wipe - 0.38, wipe + 0.38, depthA);
 
-    vec4  colB  = sampleVid(uVideoB, vUv, uMouse, 0.0);
-    vec4  color = mix(colA, colB, t);
+    vec4 colB  = sampleVid(uVideoB, vUv, uMouse, 0.0);
+    vec4 color = mix(colA, colB, t);
 
-    // White flash at peak distortion moment
+    // Flash at peak
     float flash = smoothstep(0.3, 0.5, uTransition) * smoothstep(0.7, 0.5, uTransition) * 0.14;
     color.rgb  += flash;
 
     // Vignette
-    vec2  vig      = (vUv - 0.5) * 2.0;
-    float vignette = 1.0 - smoothstep(0.55, 1.55, dot(vig, vig));
-    color.rgb     *= mix(vignette, 1.0, 0.28);
+    vec2  vig  = (vUv - 0.5) * 2.0;
+    float vign = 1.0 - smoothstep(0.55, 1.55, dot(vig, vig));
+    color.rgb *= mix(vign, 1.0, 0.28);
 
     gl_FragColor = color;
   }
@@ -95,17 +92,17 @@ const FRAG = /* glsl */`
 // ─── Component ─────────────────────────────────────────────────────────────
 export default function FullscreenDepthExperience({
   experiences,
+  locked = false,       // when true: mouse parallax works, hold/scroll disabled
   onIndexChange,
 }) {
   const canvasRef      = useRef(null);
-  const containerRef   = useRef(null);
   const experiencesRef = useRef(experiences);
-  const [uiIdx, setUiIdx]       = useState(0);
-  const [hintVisible, setHintVisible] = useState(true);
+  const lockedRef      = useRef(locked);
+  const [uiIdx, setUiIdx] = useState(0);
 
   useEffect(() => { experiencesRef.current = experiences; }, [experiences]);
+  useEffect(() => { lockedRef.current = locked; }, [locked]);
 
-  // All mutable render-loop state in a single ref
   const S = useRef({
     renderer: null, uniforms: null,
     texA: null, texB: null,
@@ -118,15 +115,14 @@ export default function FullscreenDepthExperience({
     nextIdx: 1,
   });
 
-  // Exposed so event handlers (defined in second useEffect) can call it
   const triggerRef = useRef(null);
 
+  // ── Three.js init ──────────────────────────────────────────────────────────
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !experiences.length) return;
     const s = S.current;
 
-    // ── Renderer ──────────────────────────────────────────────────────────
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     s.renderer = renderer;
@@ -135,18 +131,12 @@ export default function FullscreenDepthExperience({
     const camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 10);
     camera.position.z = 1;
 
-    // ── Video helper ──────────────────────────────────────────────────────
-    const makeVideo = (src, autoplay = false) => {
+    const makeVideo = (src) => {
       const v = document.createElement("video");
-      v.src = src;
-      v.muted = true;
-      v.loop = true;
-      v.playsInline = true;
-      v.crossOrigin = "anonymous";
-      if (autoplay) v.autoplay = true;
+      v.src = src; v.muted = true; v.loop = true;
+      v.playsInline = true; v.crossOrigin = "anonymous";
       return v;
     };
-
     const makeTex = (vid) => {
       const t = new THREE.VideoTexture(vid);
       t.minFilter = THREE.LinearFilter;
@@ -156,7 +146,7 @@ export default function FullscreenDepthExperience({
     };
 
     const exps = experiencesRef.current;
-    const vidA = makeVideo(exps[0].videoSrc, true);
+    const vidA = makeVideo(exps[0].videoSrc);
     const vidB = makeVideo(exps[Math.min(1, exps.length - 1)].videoSrc);
     vidA.play().catch(() => {});
     vidB.load();
@@ -177,64 +167,53 @@ export default function FullscreenDepthExperience({
     s.uniforms = uniforms;
 
     const mat  = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
-    scene.add(mesh);
+    scene.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat));
 
-    // ── Resize ────────────────────────────────────────────────────────────
     const resize = () => renderer.setSize(window.innerWidth, window.innerHeight, false);
     resize();
     window.addEventListener("resize", resize);
 
-    // ── Trigger transition (accessible to event handlers via ref) ─────────
+    // triggerTransition — also called from event handlers via triggerRef
     const triggerTransition = (dir) => {
-      if (s.trans.active) return;
+      if (s.trans.active || lockedRef.current) return;
       const exps = experiencesRef.current;
-      const n    = exps.length;
-      const next = ((s.currentIdx + dir) + n) % n;
-      s.nextIdx  = next;
-
+      const next = ((s.currentIdx + dir) + exps.length) % exps.length;
+      s.nextIdx = next;
       s.vidB.src = exps[next].videoSrc;
       s.vidB.load();
       s.vidB.currentTime = 0;
       s.vidB.play().catch(() => {});
-
-      s.trans.active    = true;
-      s.trans.progress  = 0;
-      s.trans.startTime = performance.now();
-      s.trans.direction = dir;
-      s.trans.uiDone    = false;
-
-      setHintVisible(false); // hide "hold" hint after first interaction
+      s.trans = { active: true, progress: 0, startTime: performance.now(), direction: dir, uiDone: false };
     };
     triggerRef.current = triggerTransition;
 
-    // ── Animation tick ────────────────────────────────────────────────────
+    // ── Render loop ──────────────────────────────────────────────────────────
     s.running = true;
     const tick = (now) => {
       if (!s.running) return;
       s.raf = requestAnimationFrame(tick);
-
       const u = s.uniforms;
       const h = s.hold;
       const tr = s.trans;
       const m  = s.mouse;
 
-      // Smooth mouse lerp
+      // Smooth mouse
       m.x += (m.tx - m.x) * 0.07;
       m.y += (m.ty - m.y) * 0.07;
       u.uMouse.value.set(m.x, m.y);
 
-      // Hold: fill progress while button is down
-      if (h.active && !tr.active) {
-        h.progress = Math.min((now - h.startTime) / HOLD_DURATION, 1.0);
-        if (h.progress >= 1.0) {
-          h.active   = false;
-          h.progress = 0;
-          triggerTransition(h.direction);
+      // Hold mechanic (skipped if locked)
+      if (!lockedRef.current) {
+        if (h.active && !tr.active) {
+          h.progress = Math.min((now - h.startTime) / HOLD_DURATION, 1.0);
+          if (h.progress >= 1.0) {
+            h.active = false; h.progress = 0;
+            triggerTransition(h.direction);
+          }
+        } else if (!h.active && !tr.active) {
+          // Drain — video keeps playing (we never pause vidA)
+          h.progress = Math.max(h.progress - DRAIN_SPEED, 0);
         }
-      } else if (!h.active && !tr.active) {
-        // Drain back to zero when released
-        h.progress = Math.max(h.progress - 0.025, 0);
       }
       u.uHold.value = h.progress;
 
@@ -243,7 +222,6 @@ export default function FullscreenDepthExperience({
         tr.progress = Math.min((now - tr.startTime) / TRANSITION_MS, 1.0);
         u.uTransition.value = tr.progress;
 
-        // Update UI text at midpoint (most abstract moment)
         if (!tr.uiDone && tr.progress >= 0.5) {
           tr.uiDone = true;
           setUiIdx(s.nextIdx);
@@ -251,28 +229,26 @@ export default function FullscreenDepthExperience({
         }
 
         if (tr.progress >= 1.0) {
-          // Swap A ↔ B so vidA/texA always = current
-          const tmpV = s.vidA; s.vidA = s.vidB; s.vidB = tmpV;
-          const tmpT = s.texA; s.texA = s.texB; s.texB = tmpT;
+          // Swap so vidA = current
+          [s.vidA, s.vidB] = [s.vidB, s.vidA];
+          [s.texA, s.texB] = [s.texB, s.texA];
           u.uVideoA.value = s.texA;
           u.uVideoB.value = s.texB;
           s.currentIdx = s.nextIdx;
 
-          // Pre-load next-next
-          const exps    = experiencesRef.current;
-          const nextNext = ((s.currentIdx + tr.direction) + exps.length) % exps.length;
-          s.vidB.src    = exps[nextNext].videoSrc;
+          // Preload next-next
+          const nn = ((s.currentIdx + tr.direction) + experiencesRef.current.length) % experiencesRef.current.length;
+          s.vidB.src = experiencesRef.current[nn].videoSrc;
           s.vidB.load();
-          s.nextIdx     = nextNext;
+          s.nextIdx = nn;
 
-          tr.active   = false;
-          tr.progress = 0;
+          tr.active = false; tr.progress = 0;
           u.uTransition.value = 0;
-          h.progress  = 0;
+          h.progress = 0;
         }
       }
 
-      u.uTime.value   = now * 0.001;
+      u.uTime.value = now * 0.001;
       s.texA.needsUpdate = true;
       s.texB.needsUpdate = true;
       renderer.render(scene, camera);
@@ -290,43 +266,39 @@ export default function FullscreenDepthExperience({
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Event handlers ────────────────────────────────────────────────────────
+  // ── Event handlers — attached to WINDOW so they work through overlays ──────
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
     const s = S.current;
 
+    // Mouse tracking always active (parallax works even when locked)
     const onMouseMove = (e) => {
       s.mouse.tx =  (e.clientX / window.innerWidth  - 0.5) * 2;
       s.mouse.ty = -(e.clientY / window.innerHeight - 0.5) * 2;
     };
 
     const onMouseDown = (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || lockedRef.current) return;
       s.hold.active    = true;
       s.hold.direction = 1;
-      // Resume from current progress (so partial holds are smooth)
       s.hold.startTime = performance.now() - s.hold.progress * HOLD_DURATION;
     };
-
     const onMouseUp = () => { s.hold.active = false; };
 
     const onWheel = (e) => {
       e.preventDefault();
-      if (s.trans.active) return;
+      if (lockedRef.current || s.trans.active) return;
       const dir = e.deltaY > 0 ? 1 : -1;
       s.hold.direction = dir;
       s.hold.progress  = Math.min(s.hold.progress + Math.abs(e.deltaY) * WHEEL_SCALE, 1.0);
       if (s.hold.progress >= 1.0) {
-        s.hold.active   = false;
-        s.hold.progress = 0;
+        s.hold.active = false; s.hold.progress = 0;
         triggerRef.current?.(dir);
       }
     };
 
-    // Touch
     let touchOrigin = null;
     const onTouchStart = (e) => {
+      if (lockedRef.current) return;
       touchOrigin = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       s.hold.active    = true;
       s.hold.direction = 1;
@@ -336,74 +308,65 @@ export default function FullscreenDepthExperience({
       e.preventDefault();
       s.mouse.tx =  (e.touches[0].clientX / window.innerWidth  - 0.5) * 2;
       s.mouse.ty = -(e.touches[0].clientY / window.innerHeight - 0.5) * 2;
-      if (touchOrigin) {
-        const dy = touchOrigin.y - e.touches[0].clientY;
-        s.hold.direction = dy > 0 ? 1 : -1;
+      if (touchOrigin && !lockedRef.current) {
+        s.hold.direction = (touchOrigin.y - e.touches[0].clientY) > 0 ? 1 : -1;
       }
     };
     const onTouchEnd = () => { s.hold.active = false; touchOrigin = null; };
 
-    el.addEventListener("mousemove",  onMouseMove);
-    el.addEventListener("mousedown",  onMouseDown);
-    window.addEventListener("mouseup", onMouseUp);
-    el.addEventListener("wheel",      onWheel, { passive: false });
-    el.addEventListener("touchstart", onTouchStart, { passive: true });
-    el.addEventListener("touchmove",  onTouchMove,  { passive: false });
-    el.addEventListener("touchend",   onTouchEnd);
+    window.addEventListener("mousemove",  onMouseMove);
+    window.addEventListener("mousedown",  onMouseDown);
+    window.addEventListener("mouseup",    onMouseUp);
+    window.addEventListener("wheel",      onWheel,      { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove",  onTouchMove,  { passive: false });
+    window.addEventListener("touchend",   onTouchEnd);
 
     return () => {
-      el.removeEventListener("mousemove",  onMouseMove);
-      el.removeEventListener("mousedown",  onMouseDown);
-      window.removeEventListener("mouseup", onMouseUp);
-      el.removeEventListener("wheel",      onWheel);
-      el.removeEventListener("touchstart", onTouchStart);
-      el.removeEventListener("touchmove",  onTouchMove);
-      el.removeEventListener("touchend",   onTouchEnd);
+      window.removeEventListener("mousemove",  onMouseMove);
+      window.removeEventListener("mousedown",  onMouseDown);
+      window.removeEventListener("mouseup",    onMouseUp);
+      window.removeEventListener("wheel",      onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove",  onTouchMove);
+      window.removeEventListener("touchend",   onTouchEnd);
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const exp = experiences[uiIdx];
 
   return (
-    <div ref={containerRef} className="depth-xp">
+    <div className="depth-xp">
       <canvas ref={canvasRef} className="depth-canvas" />
 
-      {/* Text overlay — top left */}
-      <div className="xp-text">
-        <span className="xp-index">{exp.index}</span>
-        <div className="xp-titles">
-          <p className="xp-subtitle">{exp.subtitle}</p>
-          <h2 className="xp-title">{exp.title}</h2>
-          <p className="xp-desc">{exp.desc}</p>
-        </div>
-      </div>
+      {/* Text overlay — hidden while locked (intro visible) */}
+      {!locked && (
+        <>
+          <div className="xp-text">
+            <span className="xp-index">{exp.index}</span>
+            <div className="xp-titles">
+              <p className="xp-subtitle">{exp.subtitle}</p>
+              <h2 className="xp-title">{exp.title}</h2>
+              <p className="xp-desc">{exp.desc}</p>
+            </div>
+          </div>
 
-      {/* Hold hint */}
-      {hintVisible && (
-        <div className="xp-hint">
-          <div className="hint-line" />
-          <span>Maintenir pour explorer</span>
-        </div>
+          <div className="xp-dots">
+            {experiences.map((_, i) => (
+              <button
+                key={i}
+                className={`xp-dot ${i === uiIdx ? "active" : ""}`}
+                onClick={() => {
+                  if (i !== uiIdx && !S.current.trans.active) {
+                    triggerRef.current?.(i > uiIdx ? 1 : -1);
+                  }
+                }}
+                aria-label={`Expérience ${i + 1}`}
+              />
+            ))}
+          </div>
+        </>
       )}
-
-      {/* Experience index dots — bottom center */}
-      <div className="xp-dots">
-        {experiences.map((_, i) => (
-          <button
-            key={i}
-            className={`xp-dot ${i === uiIdx ? "active" : ""}`}
-            onClick={() => {
-              if (i !== uiIdx && !S.current.trans.active) {
-                const dir = i > uiIdx ? 1 : -1;
-                S.current.nextIdx = i;
-                S.current.hold.direction = dir;
-                triggerRef.current?.(dir);
-              }
-            }}
-            aria-label={`Expérience ${i + 1}`}
-          />
-        ))}
-      </div>
     </div>
   );
 }
