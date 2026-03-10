@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useLenis } from "./hooks/useLenis";
 import Navbar from "./components/navigation/Navbar";
 import Footer from "./components/ui/Footer";
@@ -13,23 +13,31 @@ import Contact from "./pages/Contact";
 import "./styles/globals.css";
 
 function AppInner() {
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
   useLenis();
 
   return (
     <>
       <Cursor />
       <Navbar />
-      <PageTransition>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/projects/:slug" element={<ProjectDetail />} />
-          <Route path="/studio" element={<Studio />} />
-          <Route path="/approach" element={<Approach />} />
-          <Route path="/contact" element={<Contact />} />
-        </Routes>
-      </PageTransition>
-      <Footer />
+
+      {isHome ? (
+        <Home />
+      ) : (
+        <>
+          <PageTransition>
+            <Routes>
+              <Route path="/projects"         element={<Projects />} />
+              <Route path="/projects/:slug"   element={<ProjectDetail />} />
+              <Route path="/studio"           element={<Studio />} />
+              <Route path="/approach"         element={<Approach />} />
+              <Route path="/contact"          element={<Contact />} />
+            </Routes>
+          </PageTransition>
+          <Footer />
+        </>
+      )}
     </>
   );
 }

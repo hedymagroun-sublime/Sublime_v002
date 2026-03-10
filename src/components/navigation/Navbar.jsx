@@ -1,91 +1,97 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { gsap } from "gsap";
 import "./Navbar.css";
 
-const navLinks = [
-  { label: "Studio", path: "/studio" },
-  { label: "Projets", path: "/projects" },
+const links = [
+  { label: "Studio",   path: "/studio"   },
+  { label: "Projets",  path: "/projects" },
   { label: "Approche", path: "/approach" },
-  { label: "Contact", path: "/contact" },
+  { label: "Contact",  path: "/contact"  },
 ];
 
 export default function Navbar() {
-  const { pathname } = useLocation();
-  const navRef = useRef(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { pathname }    = useLocation();
+  const isHome          = pathname === "/";
+  const menuRef         = useRef(null);
+  const itemsRef        = useRef([]);
+
+  // Close on route change
+  useEffect(() => { setOpen(false); }, [pathname]);
 
   useEffect(() => {
-    gsap.from(navRef.current, {
-      y: -20,
-      opacity: 0,
-      duration: 1,
-      delay: 0.5,
-      ease: "power3.out",
-    });
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
+    const items = itemsRef.current.filter(Boolean);
+    if (open) {
+      gsap.to(menuRef.current, { opacity: 1, pointerEvents: "all", duration: 0.35 });
+      gsap.fromTo(items,
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, stagger: 0.07, ease: "power3.out", delay: 0.1 }
+      );
+    } else {
+      gsap.to(items, { y: -20, opacity: 0, duration: 0.25, stagger: 0.04 });
+      gsap.to(menuRef.current, { opacity: 0, pointerEvents: "none", duration: 0.3, delay: 0.15 });
+    }
+  }, [open]);
 
   return (
     <>
-      <nav ref={navRef} className={`navbar ${scrolled ? "scrolled" : ""}`}>
-        <Link to="/" className="navbar-logo">
-          <span className="logo-text">SUBLIME</span>
-          <span className="logo-dot">°</span>
+      {/* Logo — only on non-home pages */}
+      {!isHome && (
+        <Link to="/" className="navbar-logo" data-cursor>
+          <img src="/images/sublimeV1.svg" alt="Sublime" className="logo-svg"
+            onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextSibling.style.display = "flex"; }}
+          />
+          <span className="logo-fallback" style={{ display: "none" }}>
+            SUBLIME<span className="logo-dot">°</span>
+          </span>
         </Link>
+      )}
 
-        <div className="navbar-links desktop-only">
-          {navLinks.map(({ label, path }) => (
+      {/* Burger button — always top-right */}
+      <button
+        className={`burger ${open ? "open" : ""} ${isHome ? "on-home" : ""}`}
+        onClick={() => setOpen(v => !v)}
+        aria-label={open ? "Fermer" : "Menu"}
+        data-cursor
+      >
+        <span /><span /><span />
+      </button>
+
+      {/* Full-screen menu overlay */}
+      <div ref={menuRef} className="menu-overlay" style={{ opacity: 0, pointerEvents: "none" }}>
+        <nav className="menu-nav">
+          {links.map((l, i) => (
             <Link
-              key={path}
-              to={path}
-              className={`nav-link ${pathname === path ? "active" : ""}`}
+              key={l.path}
+              to={l.path}
+              ref={el => itemsRef.current[i] = el}
+              className={`menu-link ${pathname === l.path ? "active" : ""}`}
               data-cursor
             >
-              {label}
+              <span className="menu-link-num">0{i + 1}</span>
+              <span className="menu-link-label">{l.label}</span>
             </Link>
           ))}
-        </div>
+        </nav>
 
-        <button
-          className={`menu-toggle mobile-only ${menuOpen ? "open" : ""}`}
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-label="Menu"
-        >
-          <span />
-          <span />
-        </button>
-      </nav>
-
-      {/* Mobile menu */}
-      <div className={`mobile-menu ${menuOpen ? "open" : ""}`}>
-        <div className="mobile-menu-inner">
-          {navLinks.map(({ label, path }, i) => (
-            <Link
-              key={path}
-              to={path}
-              className="mobile-nav-link"
-              style={{ transitionDelay: `${i * 0.06}s` }}
-            >
-              <span className="mobile-nav-index">0{i + 1}</span>
-              {label}
-            </Link>
-          ))}
-          <div className="mobile-menu-footer">
-            <p>© 2024 Sublime Studio</p>
-          </div>
+        <div className="menu-footer">
+          <p>© {new Date().getFullYear()} Sublime Studio</p>
+          <p>Paris — Remote worldwide</p>
         </div>
       </div>
+
+      {/* Bottom logo — only on home */}
+      {isHome && (
+        <div className="bottom-logo">
+          <img src="/images/sublimeV1.svg" alt="Sublime" className="bottom-logo-img"
+            onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextSibling.style.display = "block"; }}
+          />
+          <span className="bottom-logo-fallback" style={{ display: "none" }}>
+            SUBLIME<span>°</span>
+          </span>
+        </div>
+      )}
     </>
   );
 }
