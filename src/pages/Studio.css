@@ -1,0 +1,182 @@
+.studio-page {
+  min-height: 100vh;
+  padding-top: 120px;
+}
+
+.manifesto {
+  padding: 80px 48px 100px;
+  border-bottom: 1px solid var(--color-border);
+  max-width: 900px;
+}
+
+.manifesto-text {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.5vw, 32px);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.section-heading {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 48px;
+}
+
+.services-section {
+  padding: 100px 48px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+}
+
+.service-item {
+  padding: 40px;
+  border: 1px solid var(--color-border);
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  transition: background 0.3s;
+}
+
+.service-item:hover {
+  background: var(--color-surface);
+}
+
+.service-number {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--color-accent);
+  letter-spacing: 0.1em;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+
+.service-title {
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 1.8vw, 26px);
+  font-weight: 400;
+  color: var(--color-text);
+  margin-bottom: 10px;
+}
+
+.service-desc {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+/* Team */
+.team-section {
+  padding: 100px 48px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.team-member {
+  padding: 0;
+  overflow: hidden;
+}
+
+.member-img-wrap {
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: var(--color-surface);
+  margin-bottom: 16px;
+}
+
+.member-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.team-member:hover .member-img {
+  transform: scale(1.04);
+}
+
+.member-name {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--color-text);
+  margin-bottom: 4px;
+}
+
+.member-role {
+  font-size: 11px;
+  font-weight: 300;
+  color: var(--color-text-muted);
+  letter-spacing: 0.08em;
+}
+
+/* Values */
+.values-section {
+  padding: 100px 48px;
+}
+
+.values-inner {
+  max-width: 900px;
+}
+
+.values-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.5vw, 56px);
+  font-weight: 300;
+  color: var(--color-text);
+  margin-bottom: 40px;
+}
+
+.values-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.value-item {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 3vw, 48px);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--color-text-muted);
+  padding: 8px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 80px;
+  transition: color 0.3s, border-color 0.3s;
+  cursor: default;
+}
+
+.value-item:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+@media (max-width: 1024px) {
+  .team-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .manifesto,
+  .services-section,
+  .team-section,
+  .values-section { padding: 60px 24px; }
+  .services-grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: 1fr; }
+  .service-item { padding: 28px 24px; }
+}
