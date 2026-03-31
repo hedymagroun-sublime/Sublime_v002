@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
+import { useAdmin } from "../admin/AdminContext";
+import EditableText from "../admin/components/EditableText";
 import "./Contact.css";
 
 export default function Contact() {
@@ -7,8 +9,12 @@ export default function Contact() {
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", message: "", budget: "" });
 
+  const { content, isEditing } = useAdmin();
+  const contactData = content?.contact || {};
+
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (isEditing) return;
     gsap.from(formRef.current?.querySelectorAll(".form-group, .contact-headline, .contact-info-item"), {
       y: 30,
       opacity: 0,
@@ -17,11 +23,10 @@ export default function Contact() {
       ease: "power3.out",
       delay: 0.2,
     });
-  }, []);
+  }, [isEditing]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Integration point for your preferred form backend
     setSent(true);
   };
 
@@ -30,36 +35,58 @@ export default function Contact() {
 
   return (
     <div className="contact-page">
-      <div className="contact-header">
-        <h1 className="contact-page-title">
-          Démarrons <em>ensemble.</em>
-        </h1>
-      </div>
+      <div style={{ position: "relative", zIndex: 1 }}>
 
       <div className="contact-layout" ref={formRef}>
         {/* Info */}
         <div className="contact-info">
-          <p className="contact-intro">
-            Vous avez un projet ambitieux ? Parlons-en autour d'un café virtuel.
-            Nous répondons sous 24h.
-          </p>
+          <EditableText
+            id="contact.intro"
+            tag="p"
+            className="contact-intro"
+            multiline
+          >
+            {contactData.intro ?? "Vous avez un projet ambitieux ? Parlons-en autour d'un café virtuel. Nous répondons sous 24h."}
+          </EditableText>
+
           <div className="contact-info-item">
             <span className="info-label">Email</span>
-            <a href="mailto:hello@sublime-studio.com" className="info-value" data-cursor>
-              hello@sublime-studio.com
+            <a
+              href={`mailto:${contactData.email ?? "hello@sublime-studio.com"}`}
+              className="info-value"
+              data-cursor
+            >
+              <EditableText id="contact.email" tag="span">
+                {contactData.email ?? "hello@sublime-studio.com"}
+              </EditableText>
             </a>
           </div>
+
           <div className="contact-info-item">
             <span className="info-label">Basé à</span>
-            <span className="info-value">Paris, France — Remote worldwide</span>
+            <span className="info-value">
+              <EditableText id="contact.location" tag="span">
+                {contactData.location ?? "Paris, France — Remote worldwide"}
+              </EditableText>
+            </span>
           </div>
+
           <div className="contact-info-item">
             <span className="info-label">Instagram</span>
-            <a href="#" className="info-value" data-cursor>@sublime.studio</a>
+            <a href={contactData.instagramUrl ?? "#"} className="info-value" data-cursor>
+              <EditableText id="contact.instagram" tag="span">
+                {contactData.instagram ?? "@sublime.studio"}
+              </EditableText>
+            </a>
           </div>
+
           <div className="contact-info-item">
             <span className="info-label">LinkedIn</span>
-            <a href="#" className="info-value" data-cursor>Sublime Studio</a>
+            <a href={contactData.linkedinUrl ?? "#"} className="info-value" data-cursor>
+              <EditableText id="contact.linkedin" tag="span">
+                {contactData.linkedin ?? "Sublime Studio"}
+              </EditableText>
+            </a>
           </div>
         </div>
 
@@ -121,6 +148,7 @@ export default function Contact() {
             </form>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

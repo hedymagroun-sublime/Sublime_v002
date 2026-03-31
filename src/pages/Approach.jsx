@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useAdmin } from "../admin/AdminContext";
+import EditableText from "../admin/components/EditableText";
 import "./Approach.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const steps = [
+const DEFAULT_STEPS = [
   { n: "01", title: "Écoute & Stratégie", body: "Avant de créer, nous comprenons. Chaque projet commence par une immersion profonde dans l'univers du client, ses objectifs et son audience." },
   { n: "02", title: "Exploration Créative", body: "Nous explorons large, sans censure. Directions artistiques multiples, références croisées, prise de risque contrôlée." },
   { n: "03", title: "Production & Craft", body: "L'execution est tout. Chaque pixel, chaque frame, chaque interaction est pensée avec soin et réalisée avec exigence." },
@@ -14,9 +16,14 @@ const steps = [
 
 export default function Approach() {
   const pageRef = useRef(null);
+  const { content, isEditing } = useAdmin();
+
+  const approachData = content?.approach || {};
+  const steps = approachData.steps || DEFAULT_STEPS;
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (isEditing) return;
     const items = pageRef.current?.querySelectorAll(".step-item, .approach-intro, .approach-title");
     items?.forEach((el) => {
       gsap.from(el, {
@@ -28,26 +35,27 @@ export default function Approach() {
       });
     });
     return () => ScrollTrigger.getAll().forEach((t) => t.kill());
-  }, []);
+  }, [isEditing]);
 
   return (
     <div className="approach-page" ref={pageRef}>
-      <div className="page-header">
-        <h1 className="page-title approach-title">
-          <em>Approche</em>
-        </h1>
-        <p className="page-sub approach-intro">
-          Notre méthode est une alchimie entre intuition créative et rigueur stratégique.
-        </p>
-      </div>
+      <div style={{ position: "relative", zIndex: 1 }}>
 
       <div className="steps-section">
         {steps.map((s, i) => (
-          <div key={s.n} className="step-item">
-            <div className="step-number">{s.n}</div>
+          <div key={s.n ?? i} className="step-item">
+            <div className="step-number">
+              <EditableText id={`approach.steps.${i}.n`} tag="span">
+                {s.n}
+              </EditableText>
+            </div>
             <div className="step-content">
-              <h3 className="step-title">{s.title}</h3>
-              <p className="step-body">{s.body}</p>
+              <EditableText id={`approach.steps.${i}.title`} tag="h3" className="step-title">
+                {s.title}
+              </EditableText>
+              <EditableText id={`approach.steps.${i}.body`} tag="p" className="step-body" multiline>
+                {s.body}
+              </EditableText>
             </div>
             <div className="step-line" />
           </div>
@@ -56,9 +64,16 @@ export default function Approach() {
 
       <div className="approach-cta">
         <p className="cta-quote">
-          "La simplicité est la sophistication ultime."
+          &#8220;<EditableText id="approach.quote" tag="span">
+            {approachData.quote ?? "La simplicité est la sophistication ultime."}
+          </EditableText>&#8221;
         </p>
-        <span className="cta-author">— Léonard de Vinci</span>
+        <span className="cta-author">
+          — <EditableText id="approach.quoteAuthor" tag="span">
+            {approachData.quoteAuthor ?? "Léonard de Vinci"}
+          </EditableText>
+        </span>
+      </div>
       </div>
     </div>
   );

@@ -1,0 +1,94 @@
+{
+  "home": {
+    "tagline": "Studio IA Premium & Primé",
+    "experiences": [
+      {
+        "id": "reel",
+        "index": "00",
+        "title": "Sublime Studio",
+        "subtitle": "Showreel 2024",
+        "desc": "Direction artistique & expériences digitales immersives.",
+        "videoSrc": "/videos/showreel.mp4",
+        "color": "#C8A96E"
+      },
+      {
+        "id": "project-01",
+        "index": "01",
+        "title": "Sublime Identity",
+        "subtitle": "Branding — 2024",
+        "desc": "Refonte complète de l'identité visuelle d'une marque de luxe.",
+        "videoSrc": "/videos/project-01.mp4",
+        "color": "#C8A96E"
+      },
+      {
+        "id": "project-02",
+        "index": "02",
+        "title": "Immersive Experience",
+        "subtitle": "Digital — 2024",
+        "desc": "Installation WebGL temps réel pour un pavillon d'exposition international.",
+        "videoSrc": "/videos/project-02.mp4",
+        "color": "#6E8FC8"
+      }
+    ]
+  },
+  "studio": {
+    "manifesto": "Sublime est né d'une conviction simple : les meilleures créations naissent à l'intersection de la rigueur artisanale et de l'innovation technologique. Nous concevons des expériences qui ne se contentent pas d'être belles - elles racontent quelque chose de vrai.",
+    "headings": {
+      "services": "Expertises",
+      "team": "Équipe",
+      "values": "Ce qui nous guide"
+    },
+    "services": [
+      {
+        "desc": "Identités visuelles, guidelines de marque, systèmes graphiques cohérents."
+      }
+    ],
+    "team": [
+      {
+        "name": "Hedy Magroun",
+        "role": "Direction Créative & Fondateur"
+      }
+    ],
+    "values": [
+      "Authenticité",
+      "Précision",
+      "Expérimentation",
+      "Impact"
+    ]
+  },
+  "approach": {
+    "steps": [
+      {
+        "n": "01",
+        "title": "Écoute & Stratégie",
+        "body": "Avant de créer, nous comprenons. Chaque projet commence par une immersion profonde dans l'univers du client, ses objectifs et son audience."
+      },
+      {
+        "n": "02",
+        "title": "Exploration Créative",
+        "body": "Nous explorons large, sans censure. Directions artistiques multiples, références croisées, prise de risque contrôlée."
+      },
+      {
+        "n": "03",
+        "title": "Production & Craft",
+        "body": "L'execution est tout. Chaque pixel, chaque frame, chaque interaction est pensée avec soin et réalisée avec exigence."
+      },
+      {
+        "n": "04",
+        "title": "Livraison & Suivi",
+        "body": "Nous accompagnons nos clients au-delà de la livraison — adaptation, optimisation, évolution."
+      }
+    ],
+    "quote": "La simplicité est la sophistication ultime.",
+    "quoteAuthor": "Léonard de Vinci"
+  },
+  "contact": {
+    "intro": "Vous avez un projet ambitieux ? Parlons-en autour d'un café virtuel. Nous répondons sous 24h.",
+    "email": "hello@sublime-studio.com",
+    "location": "Paris, France — Remote worldwide",
+    "instagram": "@sublime.studio",
+    "instagramUrl": "#",
+    "linkedin": "Sublime Studio",
+    "linkedinUrl": "#"
+  }
+}

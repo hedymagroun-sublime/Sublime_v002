@@ -168,6 +168,10 @@
   font-size: 14px;
 }
 
+/* ── Admin bar offset ── */
+body.has-admin-bar .navbar-logo { top: calc(28px + 48px); }
+body.has-admin-bar .burger      { top: calc(28px + 48px); }
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .burger         { top: 20px; right: 20px; }

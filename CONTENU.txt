@@ -1,0 +1,181 @@
+═══════════════════════════════════════════════════════════
+  SUBLIME — CONTENU À REMPLIR
+  Fichier de référence pour la mise à jour du site
+═══════════════════════════════════════════════════════════
+
+─────────────────────────────────────────────────────────
+  1. IDENTITÉ / GÉNÉRAL
+─────────────────────────────────────────────────────────
+
+Nom du studio           : Sublime
+Tagline principal       : Studio IA Premium & Primé
+Sous-tagline (optionnel): [À remplir — ex: "Direction artistique & expériences digitales"]
+Année de fondation      : [À remplir]
+Localisation            : [Ville, Pays]
+Email de contact        : [contact@sublime-studio.com]
+Numéro de téléphone     : [Optionnel]
+Réseaux sociaux         : Instagram : [URL]
+                          LinkedIn  : [URL]
+                          Behance   : [URL]
+                          Vimeo     : [URL]
+
+─────────────────────────────────────────────────────────
+  2. HOME — EXPÉRIENCES (src/data/experiences.js)
+─────────────────────────────────────────────────────────
+
+Expérience 00 — Hub / Showreel
+  Titre     : [ex: Sublime Studio]
+  Sous-titre: [ex: Showreel 2025]
+  Description: [1-2 phrases courtes sur le studio]
+  Vidéo     : /videos/showreel.mp4 (split deptmap)
+
+Expérience 01 — Projet 1
+  Titre     : [Nom du projet]
+  Sous-titre: [Catégorie — Année]
+  Description: [1-2 phrases]
+  Vidéo     : /videos/project-01.mp4
+
+Expérience 02 — Projet 2
+  Titre     : [Nom du projet]
+  Sous-titre: [Catégorie — Année]
+  Description: [1-2 phrases]
+  Vidéo     : /videos/project-02.mp4
+
+  → Ajouter d'autres projets : dupliquer le format ci-dessus
+    et ajouter la vidéo split dans /public/videos/
+
+─────────────────────────────────────────────────────────
+  3. PAGE STUDIO (src/pages/Studio.jsx)
+─────────────────────────────────────────────────────────
+
+Texte manifesto (paragraphe d'intro) :
+  "[À remplir — vision du studio, approche, philosophie. 3-5 phrases.]"
+
+Services / Expertises (4 blocs) :
+  01 — Titre : [ex: Direction Artistique]
+       Desc   : [1-2 phrases]
+  02 — Titre : [ex: Motion Design]
+       Desc   : [1-2 phrases]
+  03 — Titre : [ex: Digital & WebGL]
+       Desc   : [1-2 phrases]
+  04 — Titre : [ex: Production Audiovisuelle]
+       Desc   : [1-2 phrases]
+
+Équipe (membres) :
+  Membre 1 — Nom  : [Prénom Nom]
+              Rôle : [Titre]
+              Photo: /textures/team-01.jpg [À fournir]
+  Membre 2 — Nom  : [Prénom Nom]
+              Rôle : [Titre]
+              Photo: /textures/team-02.jpg [À fournir]
+  Membre 3 — Nom  : [Prénom Nom]
+              Rôle : [Titre]
+              Photo: /textures/team-03.jpg [À fournir]
+
+Valeurs (mots-clés, 4-6 items) :
+  [Authenticité], [Précision], [Expérimentation], [Impact]
+  → Modifier dans Studio.jsx ligne values
+
+─────────────────────────────────────────────────────────
+  4. PAGE APPROCHE (src/pages/Approach.jsx)
+─────────────────────────────────────────────────────────
+
+Étapes du processus (4-6 étapes) :
+  01 — Titre : [ex: Écoute & Stratégie]
+       Corps  : [Paragraphe expliquant l'étape]
+  02 — Titre : [ex: Exploration Créative]
+       Corps  : [Paragraphe]
+  03 — Titre : [ex: Production]
+       Corps  : [Paragraphe]
+  04 — Titre : [ex: Livraison & Suivi]
+       Corps  : [Paragraphe]
+
+Citation / Closing statement :
+  "[À remplir — phrase forte qui conclut la page approche]"
+
+─────────────────────────────────────────────────────────
+  5. PAGE PROJETS (src/pages/Projects.jsx)
+─────────────────────────────────────────────────────────
+
+Pour chaque projet (src/data/ ou inline) :
+  Slug      : [url-du-projet] (ex: sublime-identity)
+  Titre     : [Nom du projet]
+  Client    : [Nom du client ou "Confidentiel"]
+  Catégorie : [Branding / Motion / Digital / Audiovisuel]
+  Année     : [20XX]
+  Thumbnail : /images/projects/[slug]-thumb.jpg [À fournir]
+  Vidéo     : /videos/[slug].mp4 (split depthmap) [À fournir]
+  Description courte : [1-2 phrases pour la liste]
+  Description longue : [Pour la page détail — 3-5 paragraphes]
+  Tags      : [tag1, tag2, tag3]
+
+─────────────────────────────────────────────────────────
+  6. PAGE PROJET DÉTAIL (src/pages/ProjectDetail.jsx)
+─────────────────────────────────────────────────────────
+
+Pour chaque projet, contenu additionnel :
+  Challenge   : [Contexte et problématique]
+  Solution    : [Réponse créative et technique]
+  Résultats   : [Métriques, prix, retombées]
+  Images      : /images/projects/[slug]-01.jpg, -02.jpg, etc. [À fournir]
+  Lien live   : [URL optionnelle]
+  Prix/Awards : [Nom du prix, année — optionnel]
+
+─────────────────────────────────────────────────────────
+  7. PAGE CONTACT (src/pages/Contact.jsx)
+─────────────────────────────────────────────────────────
+
+Email principal     : [contact@sublime-studio.com]
+Email nouveaux projets : [projects@sublime-studio.com] (optionnel)
+Adresse             : [Optionnel]
+Texte d'accroche    : [ex: "Parlons de votre prochain projet."]
+Sous-texte          : [ex: "Réponse sous 24h ouvrées."]
+
+Formulaire — champs souhaités :
+  [x] Nom
+  [x] Email
+  [x] Sujet / Type de projet
+  [x] Message
+  [ ] Budget (optionnel)
+  [ ] Délai (optionnel)
+
+─────────────────────────────────────────────────────────
+  8. NAVIGATION (src/components/navigation/Navbar.jsx)
+─────────────────────────────────────────────────────────
+
+Liens du menu :
+  Studio    → /studio
+  Projets   → /projects
+  Approche  → /approach
+  Contact   → /contact
+  [Ajouter d'autres liens si besoin]
+
+─────────────────────────────────────────────────────────
+  9. MÉDIAS À FOURNIR
+─────────────────────────────────────────────────────────
+
+Vidéos (format split depthmap — color top / depth bottom) :
+  [ ] /public/videos/hub.mp4          ✓ existant
+  [ ] /public/videos/showreel.mp4     ✓ existant
+  [ ] /public/videos/project-01.mp4   ✓ existant
+  [ ] /public/videos/project-02.mp4   ✓ existant
+  [ ] Vidéos supplémentaires pour nouveaux projets
+
+Images :
+  [ ] /public/images/sublimeV1.svg    ✓ existant (logo)
+  [ ] /public/textures/team-01.jpg    (photo équipe)
+  [ ] /public/textures/team-02.jpg    (photo équipe)
+  [ ] /public/textures/team-03.jpg    (photo équipe)
+  [ ] /public/images/projects/[slug]-thumb.jpg (par projet)
+  [ ] /public/images/projects/[slug]-01.jpg... (galerie projet)
+
+─────────────────────────────────────────────────────────
+  10. SEO & META (index.html + vite.config.js)
+─────────────────────────────────────────────────────────
+
+  Titre de la page  : [Sublime — Studio IA Premium]
+  Meta description  : [À remplir — 150-160 caractères]
+  Open Graph image  : /public/og-image.jpg [À fournir — 1200×630px]
+  Favicon           : /public/favicon.ico ou favicon.svg [À fournir]
+
+═══════════════════════════════════════════════════════════

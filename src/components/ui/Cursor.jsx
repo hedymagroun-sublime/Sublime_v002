@@ -32,32 +32,28 @@ export default function Cursor() {
     window.addEventListener("mousemove", onMove);
     requestAnimationFrame(tick);
 
-    const onEnter = (e) => {
-      const el = e.currentTarget;
+    const onOver = (e) => {
+      const el = e.target.closest('[data-cursor], a, button');
+      if (!el) return;
       const lbl = el.dataset.cursorLabel || "";
       setLabel(lbl);
       gsap.to(ring, { scale: lbl ? 2.5 : 1.6, duration: 0.35, ease: "power2.out" });
       gsap.to(dot, { scale: 0, duration: 0.2 });
     };
-
-    const onLeave = () => {
+    const onOut = (e) => {
+      const el = e.target.closest('[data-cursor], a, button');
+      if (!el || el.contains(e.relatedTarget)) return;
       setLabel("");
       gsap.to(ring, { scale: 1, duration: 0.35, ease: "power2.out" });
       gsap.to(dot, { scale: 1, duration: 0.2 });
     };
-
-    const targets = document.querySelectorAll("[data-cursor], a, button");
-    targets.forEach((el) => {
-      el.addEventListener("mouseenter", onEnter);
-      el.addEventListener("mouseleave", onLeave);
-    });
+    document.addEventListener('mouseover', onOver);
+    document.addEventListener('mouseout', onOut);
 
     return () => {
       window.removeEventListener("mousemove", onMove);
-      targets.forEach((el) => {
-        el.removeEventListener("mouseenter", onEnter);
-        el.removeEventListener("mouseleave", onLeave);
-      });
+      document.removeEventListener('mouseover', onOver);
+      document.removeEventListener('mouseout', onOut);
     };
   }, []);
 

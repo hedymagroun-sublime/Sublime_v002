@@ -23,17 +23,18 @@ export default function IntroGate({ onEnter }) {
   }, []);
 
   const handleEnter = () => {
+    // Trigger WebGL transition immediately, fade gate simultaneously
+    onEnter();
     gsap.to(gateRef.current, {
       opacity: 0,
       duration: 0.85,
       ease: "power2.inOut",
-      onComplete: onEnter,
     });
   };
 
   return (
     <div ref={gateRef} className="intro-gate">
-      {/* Glass backdrop — depth canvas visible through */}
+      {/* Glass backdrop */}
       <div className="intro-backdrop" />
 
       <div className="intro-content">
@@ -53,35 +54,24 @@ export default function IntroGate({ onEnter }) {
           </span>
         </div>
 
+        {/* Tagline */}
+        <p className="intro-tagline">Studio IA Premium &amp; Primé</p>
+
         {/* Navigation hints */}
         <div ref={textRef} className="intro-hints">
           <div className="hint-item">
-            <div className="hint-icon">
-              <HoldIcon />
-            </div>
+            <div className="hint-icon"><HoldIcon /></div>
             <div className="hint-text">
               <strong>Maintenir</strong>
-              <span>L'effet se propage en profondeur</span>
+              <span>Maintenir pour passer au projet suivant</span>
             </div>
           </div>
           <div className="hint-sep" />
           <div className="hint-item">
-            <div className="hint-icon">
-              <ReleaseIcon />
-            </div>
-            <div className="hint-text">
-              <strong>Relâcher</strong>
-              <span>On revient — la lecture continue</span>
-            </div>
-          </div>
-          <div className="hint-sep" />
-          <div className="hint-item">
-            <div className="hint-icon">
-              <ScrollIcon />
-            </div>
+            <div className="hint-icon"><ScrollIcon /></div>
             <div className="hint-text">
               <strong>Défiler</strong>
-              <span>Pour naviguer entre les expériences</span>
+              <span>Défiler pour passer au projet suivant</span>
             </div>
           </div>
         </div>
@@ -96,23 +86,13 @@ export default function IntroGate({ onEnter }) {
   );
 }
 
-// ─── Inline SVG icons ────────────────────────────────────────────────────────
+// ─── Inline SVG icons ─────────────────────────────────────────────────────────
 
 function HoldIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
       <circle cx="12" cy="12" r="9" strokeDasharray="4 2" />
       <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function ReleaseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
-      <path d="M12 3 L12 15" strokeLinecap="round"/>
-      <path d="M8 11 L12 15 L16 11" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M6 20 L18 20" strokeLinecap="round" opacity="0.4"/>
     </svg>
   );
 }

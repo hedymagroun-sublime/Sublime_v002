@@ -108,7 +108,7 @@
 /* ── Experience dots ── */
 .xp-dots {
   position: absolute;
-  bottom: 48px;
+  top: 52px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
@@ -136,6 +136,7 @@
 /* ── Mobile ── */
 @media (max-width: 768px) {
   .xp-text  { top: 80px; left: 24px; }
+  .xp-dots  { top: 80px; }
   .xp-hint  { bottom: 90px; left: 24px; }
   .xp-title { font-size: clamp(18px, 5vw, 28px); }
   .xp-desc  { display: none; }
